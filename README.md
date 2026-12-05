@@ -1,8 +1,7 @@
-# 🚀 Technical Department Monthly Task: Month 2
-## Project: Personal Developer Portfolio
+# 🚀 Personal Developer Portfolio
 
 ### 🎯 Objective
-Build and deploy your own personal developer portfolio! Now that you have survived Month 1's event teaser, it is time to build a site that represents **you**—something you can put on your resume and LinkedIn for future internship applications.
+Build and deploy your own personal developer portfolio! It is time to build a site that represents **you** - something you can put on your resume and LinkedIn for future internship applications.
 
 Unlike last month, **the tech stack is open**. You have creative and technical freedom to build this however you see fit.
 
@@ -30,7 +29,7 @@ Your portfolio does not need to be massive, but it **must** include these four s
 ---
 
 ### 🌟 Bonus Challenges (Optional)
-Want to push yourself? Try adding one or more of these:
+Try adding one or more of these:
 * **Dark / Light Mode Toggle:** Persist the user's theme preference using `localStorage`.
 * **Working Contact Form:** Wire up a real form using Firebase Firestore, Formspree, or Web3Forms so visitors can message you directly without opening their email client.
 * **Responsive Polish:** Test your site on mobile viewports—make sure no text overflows and your navbar collapses cleanly into a mobile menu.
@@ -45,5 +44,4 @@ Before dropping your link in the submission channel, verify the following:
 - [ ] Images are compressed/optimized so the site loads fast.
 - [ ] Live deployment URL is accessible and loads over `https://`.
 
-**Deadline:** [Insert Date]  
-**Where to submit:** [Insert Discord Channel / Form Link]
+Remember to make a pull request to submit your monthly task!
