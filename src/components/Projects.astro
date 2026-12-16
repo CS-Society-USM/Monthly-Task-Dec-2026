@@ -1,0 +1,210 @@
+---
+import ProjectInspector from "./ProjectInspector.astro";
+
+const projects = [
+  {
+    id: "esp32-llm",
+    title: "ESP32-S3 LLM Cluster",
+    badge: "Hardware & Edge AI",
+    version: "v1.2.0",
+    description: "7-node ESP32-S3 microcontroller cluster running distributed LLM inference with 1.58-bit (BitNet) ternary quantization connected across an SPI daisy-chain bus.",
+    overview: "Engineered a low-cost, decentralized hardware architecture to evaluate extreme memory-constrained LLM inference. Slices attention and feed-forward weight matrices across physical microcontrollers.",
+    tags: ["C++", "C", "ESP32-S3", "BitNet 1.58b", "SPI Bus", "TinyML"],
+    specs: [
+      { label: "Hardware Nodes", value: "7x ESP32-S3 (Dual-Core Xtensa LX7)" },
+      { label: "Interconnect", value: "Hardware SPI Daisy-Chain Bus" },
+      { label: "Quantization Format", value: "1.58-bit BitNet Ternary ({-1, 0, 1})" },
+      { label: "Inference Mode", value: "Distributed Pipeline Parallelism" }
+    ],
+    architecture: [
+      "Custom SPI protocol routing tensor states through a daisy-chain token ring topology.",
+      "Fixed-point kernel replacing multiplication operations with addition and negation.",
+      "Reduced per-node SRAM overhead allowing 0.5B model execution on sub-dollar silicon."
+    ],
+    github: "https://github.com/Low-Zi-Hong/ESP32s3-LLM-Cluster",
+    demo: "https://github.com/Low-Zi-Hong/ESP32s3-LLM-Cluster#readme",
+  },
+  {
+    id: "agent-guard",
+    title: "agent-guard",
+    badge: "DevOps & AI Architecture",
+    version: "v0.1.2",
+    description: "A fast, standalone Rust CLI and governance framework enforcing shrink-only size ratchets, JIT mirrored specs, and strict engineering guardrails for AI coding agents.",
+    overview: "High-performance architecture enforcement engine ensuring autonomous coding agents do not bloat files, introduce stray dependencies, or break documentation contracts.",
+    tags: ["Rust", "CLI", "Governance", "Cargo", "Static Analysis"],
+    specs: [
+      { label: "Language", value: "Rust 2024 Edition (Zero Heavy Runtimes)" },
+      { label: "Analysis Speed", value: "< 25ms full-repo tree traversal" },
+      { label: "Enforcement Mode", value: "Pre-commit Git Hook + CI Ratchet" },
+      { label: "Preset Synchronization", value: "Remote Git Spec Comparison" }
+    ],
+    architecture: [
+      "Shrink-only line-count and function-count ratchet persisted in `.file-sizes.json`.",
+      "Strict 1:1 bidirectional contract verification between `src/` code and `spec/` markdown.",
+      "Zero-nuance engineering governance blueprint with rollback-safe pre-commit validation."
+    ],
+    github: "https://github.com/Low-Zi-Hong/agent-guard",
+    demo: "https://github.com/Low-Zi-Hong/agent-guard#readme",
+  },
+  {
+    id: "lzh-os",
+    title: "lzh_os",
+    badge: "Kernel & Systems",
+    version: "v0.1.0-alpha",
+    description: "A 64-bit operating system kernel written from scratch in Rust, featuring custom interrupt handling, paging, physical memory management, and VGA text mode drivers.",
+    overview: "Bare-metal operating system kernel exploring modern systems programming paradigms without standard library runtimes.",
+    tags: ["Rust", "x86_64", "Bare Metal", "Kernel", "OS Dev"],
+    specs: [
+      { label: "Target Architecture", value: "x86_64 (Bare Metal)" },
+      { label: "Memory Model", value: "Two-Level 4-KiB Paging & Bitmap Allocator" },
+      { label: "Interrupt Controller", value: "8259 PIC & CPU Exception IDT" },
+      { label: "Display Driver", value: "Direct Memory-Mapped VGA Buffer" }
+    ],
+    architecture: [
+      "Fully customized boot stage executing in long mode with identity-mapped page tables.",
+      "Type-safe Interrupt Descriptor Table handling double faults, page faults, and timer ticks.",
+      "Safe memory abstractions preventing dangling pointers during kernel frame allocations."
+    ],
+    github: "https://github.com/Low-Zi-Hong/lzh_os",
+    demo: "https://github.com/Low-Zi-Hong/lzh_os#readme",
+  },
+  {
+    id: "quancoms",
+    title: "quancoms",
+    badge: "Simulation & Math",
+    version: "v0.1.0",
+    description: "A quantum circuit simulator in Rust that models state vectors, unitary quantum gates, qubit superposition, and entanglement measurements with mathematical rigor.",
+    overview: "Mathematical simulator executing discrete quantum computation gates and tensor products for quantum algorithm verification.",
+    tags: ["Rust", "Quantum Computing", "Linear Algebra", "Simulation"],
+    specs: [
+      { label: "Mathematics Engine", value: "Complex State Vector Matrix Multiplication" },
+      { label: "Supported Gates", value: "Hadamard, CNOT, Pauli-X/Y/Z, Phase Shift" },
+      { label: "Measurement Model", value: "Born Rule Probabilistic Wavefunction Collapse" },
+      { label: "Test Coverage", value: "Bell State & GHZ State Entanglement Verification" }
+    ],
+    architecture: [
+      "Kroncker product tensor expansion for multi-qubit register state representations.",
+      "High-precision floating-point complex numbers ensuring unitary matrix preservation.",
+      "Deterministic seeded measurement sampler simulating quantum observational decoherence."
+    ],
+    github: "https://github.com/Low-Zi-Hong/quancoms",
+    demo: "https://github.com/Low-Zi-Hong/quancoms#readme",
+  },
+];
+---
+
+<section id="projects" class="py-12 md:py-20 border-b border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#0A0D14]/50 transition-colors duration-200">
+  <div class="max-w-7xl mx-auto px-4">
+    <!-- OS Workbench Session Window Frame -->
+    <div class="rounded-xl border border-gray-300 dark:border-gray-800 bg-white dark:bg-[#0B0F19] shadow-xl overflow-hidden transition-all duration-200">
+      <!-- Session Window Titlebar -->
+      <div class="bg-gray-100 dark:bg-[#0E1322] px-4 py-3 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between font-mono text-xs select-none">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-red-500/80 inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-yellow-500/80 inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-emerald-500/80 inline-block"></span>
+          <span class="text-gray-700 dark:text-gray-300 font-bold ml-2">SESSION://projects.manifest</span>
+          <span class="text-gray-400 dark:text-gray-600 hidden sm:inline">[BUILDS]</span>
+        </div>
+        <div class="flex items-center gap-2 text-[11px]">
+          <span class="text-gray-400 dark:text-gray-500 hidden md:inline">PATH:</span>
+          <span class="text-blue-600 dark:text-blue-400 font-bold">~/projects</span>
+          <span class="text-gray-300 dark:text-gray-700">|</span>
+          <span class="text-emerald-600 dark:text-emerald-400 font-bold">COMPILED</span>
+        </div>
+      </div>
+
+      <!-- Session Body Content -->
+      <div class="p-6 sm:p-8 md:p-10 space-y-10">
+        <!-- Header Content -->
+        <div class="space-y-3 max-w-3xl">
+          <div class="font-mono text-xs text-blue-600 dark:text-blue-400 font-bold tracking-widest uppercase">
+            // PROOF OF WORK: BUILDS (~/projects)
+          </div>
+          <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white font-mono tracking-tight">
+            Featured Systems &amp; Hardware
+          </h2>
+          <p class="text-gray-600 dark:text-gray-300 text-sm sm:text-base leading-relaxed">
+            Selected engineering projects spanning distributed microcontroller clusters, autonomous agent guardrails, bare-metal kernels, and quantum simulation.
+          </p>
+        </div>
+
+        <!-- Project Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {projects.map((project) => (
+            <article class="p-6 rounded-lg bg-gray-50 dark:bg-[#0E1322] border border-gray-300 dark:border-gray-800 hover:border-blue-400 dark:hover:border-blue-700 transition-all flex flex-col justify-between group shadow-sm dark:shadow-none">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between gap-4 font-mono text-xs">
+                  <span class="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/80 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-900/60 font-medium">
+                    {project.badge}
+                  </span>
+                  <button
+                    type="button"
+                    data-open-modal={`modal-${project.id}`}
+                    class="px-2 py-0.5 rounded bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-emerald-600 dark:text-emerald-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex items-center gap-1 text-[11px]"
+                  >
+                    <span>[INSPECT]</span>
+                    <span>⚡</span>
+                  </button>
+                </div>
+
+                <h3 class="text-xl font-bold font-mono text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  <a href={project.github} target="_blank" rel="noopener noreferrer">
+                    {project.title}
+                  </a>
+                </h3>
+
+                <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed font-sans">
+                  {project.description}
+                </p>
+              </div>
+
+              <div class="pt-6 mt-6 border-t border-gray-200 dark:border-gray-800/80 font-mono">
+                <div class="flex flex-wrap gap-1.5 mb-4 text-[11px]">
+                  {project.tags.map((tag) => (
+                    <span class="px-2 py-0.5 rounded bg-white dark:bg-[#0A0D14] border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 shadow-sm dark:shadow-none">
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+
+                <div class="flex items-center justify-between text-xs pt-1">
+                  <div class="flex items-center gap-4">
+                    <a
+                      href={project.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 font-bold"
+                    >
+                      <span>GitHub Repo</span>
+                      <span>&rarr;</span>
+                    </a>
+                    <a
+                      href={project.demo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
+                    >
+                      <span>Live Demo</span>
+                      <span>&rarr;</span>
+                    </a>
+                  </div>
+                  <button
+                    type="button"
+                    data-open-modal={`modal-${project.id}`}
+                    class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white underline text-[11px]"
+                  >
+                    Specs &amp; Arch
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inspector Modals -->
+  <ProjectInspector projects={projects} />
+</section>

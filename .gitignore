@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Production build output
+dist/
+
+# Astro cache
+.astro/
+
+# Environment files
+.env
+.env.production
+
+# System files
+.DS_Store
+Thumbs.db

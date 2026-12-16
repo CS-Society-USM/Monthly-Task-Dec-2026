@@ -1,0 +1,102 @@
+---
+const navItems = [
+  { label: "Overview", path: "~/overview", href: "#overview" },
+  { label: "Profile", path: "~/profile", href: "#profile" },
+  { label: "Systems", path: "~/systems", href: "#systems" },
+  { label: "Projects", path: "~/projects", href: "#projects" },
+  { label: "Connect", path: "~/connect", href: "#connect" },
+];
+---
+
+<nav class="sticky top-10 z-40 w-full border-b border-gray-200 dark:border-gray-800 bg-white/85 dark:bg-[#0E1322]/85 backdrop-blur-md font-mono text-xs transition-colors duration-200">
+  <div class="max-w-7xl mx-auto px-4 h-12 flex items-center justify-between">
+    <!-- Terminal Prompt & Path -->
+    <div class="flex items-center gap-2">
+      <span class="text-blue-600 dark:text-blue-500 font-bold">&gt;</span>
+      <span class="text-gray-500 dark:text-gray-400">zihong@usm:</span>
+      <span id="active-path-indicator" class="text-emerald-600 dark:text-emerald-400 font-bold">~/overview</span>
+    </div>
+
+    <!-- Desktop Navigation Links -->
+    <div class="hidden md:flex items-center gap-1">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          data-path={item.path}
+          class="nav-anchor px-3 py-1.5 rounded text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800/80 transition-all font-mono"
+        >
+          <span class="text-gray-400 dark:text-gray-600 mr-1">$</span>
+          <span>{item.path}</span>
+        </a>
+      ))}
+    </div>
+
+    <!-- Mobile Navigation Toggle -->
+    <div class="md:hidden">
+      <button
+        id="mobile-nav-toggle"
+        type="button"
+        aria-label="Open Navigation Menu"
+        class="px-2 py-1 rounded bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white"
+      >
+        <span class="text-emerald-600 dark:text-emerald-400 mr-1">[#]</span>
+        <span>MENU</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Dropdown Menu -->
+  <div id="mobile-nav-menu" class="hidden md:hidden border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0B0F19] px-4 py-3 space-y-2">
+    {navItems.map((item) => (
+      <a
+        href={item.href}
+        data-path={item.path}
+        class="block px-3 py-2 rounded text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 font-mono text-xs"
+      >
+        <span class="text-emerald-600 dark:text-emerald-400 mr-2">&gt;</span>
+        <span>{item.path}</span>
+        <span class="text-gray-500 text-[10px] ml-2">({item.label})</span>
+      </a>
+    ))}
+  </div>
+</nav>
+
+<script>
+  function initNavigation() {
+    const toggle = document.getElementById('mobile-nav-toggle');
+    const menu = document.getElementById('mobile-nav-menu');
+    const pathIndicator = document.getElementById('active-path-indicator');
+
+    toggle?.addEventListener('click', () => {
+      menu?.classList.toggle('hidden');
+    });
+
+    menu?.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        menu.classList.add('hidden');
+      });
+    });
+
+    const sections = document.querySelectorAll('section[id]');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            const targetLink = document.querySelector(`.nav-anchor[href="#${id}"]`);
+            const path = targetLink?.getAttribute('data-path') || `~/${id}`;
+            if (pathIndicator) {
+              pathIndicator.textContent = path;
+            }
+          }
+        });
+      },
+      { rootMargin: '-20% 0px -70% 0px' }
+    );
+
+    sections.forEach((s) => observer.observe(s));
+  }
+
+  initNavigation();
+  document.addEventListener('astro:after-swap', initNavigation);
+</script>

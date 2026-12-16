@@ -1,0 +1,164 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = "Low Zi Hong - USM Intelligent Computing · Systems & Edge AI Workbench",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <script is:inline>
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
+  </head>
+  <body class="bg-gray-100 text-gray-900 dark:bg-[#0B0F19] dark:text-gray-100 transition-colors duration-200 antialiased min-h-screen flex flex-col font-sans selection:bg-blue-600 selection:text-white pb-12">
+    <slot />
+
+    <!-- Web Audio Mechanical Click Synthesizer -->
+    <script is:inline>
+      let audioCtx = null;
+      let soundEnabled = localStorage.getItem('lzh_sfx') !== 'false'; // Enabled by default
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        return audioCtx;
+      }
+
+      function playTone(ctx, type) {
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          if (type === 'switch') {
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(360, now);
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.07);
+            gain.gain.setValueAtTime(0.25, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.07);
+          } else {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(type === 'high' ? 880 : 600, now);
+            osc.frequency.exponentialRampToValueAtTime(type === 'high' ? 440 : 200, now + 0.05);
+            gain.gain.setValueAtTime(0.28, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.05);
+          }
+        } catch (e) {
+          console.warn('SFX audio error:', e);
+        }
+      }
+
+      function playRetroClick(type = 'click') {
+        if (!soundEnabled) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        if (ctx.state === 'suspended') {
+          ctx.resume().then(() => {
+            playTone(ctx, type);
+          }).catch(() => {});
+        } else {
+          playTone(ctx, type);
+        }
+      }
+
+      // Ambient Cyberpunk BGM Player (Brain Dance by Kevin MacLeod - CC BY 4.0)
+      let bgmAudio = null;
+
+      function getBgmAudio() {
+        if (!bgmAudio) {
+          bgmAudio = new Audio('/audio/bgm.mp3');
+          bgmAudio.loop = true;
+          bgmAudio.volume = 0.35;
+        }
+        return bgmAudio;
+      }
+
+      function startBGM() {
+        const audio = getBgmAudio();
+        audio.play().catch((e) => {
+          console.warn('BGM playback prevented:', e);
+        });
+      }
+
+      function stopBGM() {
+        if (bgmAudio) {
+          bgmAudio.pause();
+        }
+      }
+
+      window.toggleBGM = () => {
+        const audio = getBgmAudio();
+        if (audio.paused) {
+          startBGM();
+          return true;
+        } else {
+          stopBGM();
+          return false;
+        }
+      };
+      window.isBGMPlaying = () => (bgmAudio ? !bgmAudio.paused : false);
+
+      window.playRetroClick = playRetroClick;
+      window.setSoundEnabled = (val) => {
+        soundEnabled = val;
+        localStorage.setItem('lzh_sfx', val ? 'true' : 'false');
+        const ctx = getAudioContext();
+        if (ctx) {
+          if (ctx.state === 'suspended') {
+            ctx.resume().then(() => playTone(ctx, 'switch')).catch(() => {});
+          } else {
+            playTone(ctx, 'switch');
+          }
+        }
+      };
+      window.isSoundEnabled = () => soundEnabled;
+
+      const unlockAudio = () => {
+        const ctx = getAudioContext();
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+      };
+      window.addEventListener('pointerdown', unlockAudio, { once: true });
+      window.addEventListener('keydown', unlockAudio, { once: true });
+
+      document.addEventListener('click', (e) => {
+        const target = e.target.closest('button, a, summary');
+        if (target) {
+          playRetroClick('click');
+        }
+      });
+    </script>
+  </body>
+</html>

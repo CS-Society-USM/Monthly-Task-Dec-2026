@@ -1,0 +1,135 @@
+---
+---
+
+<section id="overview" class="py-16 md:py-24 border-b border-gray-200 dark:border-gray-800 relative overflow-hidden transition-colors duration-200">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <!-- Left Column: Bio & Value Proposition -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800/80 font-mono text-xs text-blue-700 dark:text-blue-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>NODE 01: HOST · USM INTELLIGENT COMPUTING</span>
+        </div>
+
+        <div class="space-y-2">
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight font-mono text-gray-900 dark:text-white">
+            Low Zi Hong<span class="text-emerald-500">_</span>
+          </h1>
+          <p class="text-base sm:text-lg font-mono text-blue-600 dark:text-blue-400">
+            Systems Developer · Embedded AI Researcher · OS Enthusiast
+          </p>
+        </div>
+
+        <p class="text-gray-600 dark:text-gray-300 leading-relaxed text-sm sm:text-base max-w-2xl font-sans">
+          Undergraduate student at <strong class="text-gray-900 dark:text-white font-medium">Universiti Sains Malaysia (USM)</strong> majoring in <strong class="text-gray-900 dark:text-white font-medium">Intelligent Computing</strong>. Focused on squeezing large neural models onto low-resource microcontrollers with 1.58-bit ternary quantization, writing bare-metal operating systems in Rust, and building architecture governance tools for autonomous agents.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2 font-mono text-xs">
+          <a
+            href="#projects"
+            class="px-5 py-2.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold transition-all shadow-sm flex items-center gap-2"
+          >
+            <span>[ Explore Builds ]</span>
+            <span>&darr;</span>
+          </a>
+          <a
+            href="#connect"
+            class="px-5 py-2.5 rounded bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500 text-gray-800 dark:text-gray-200 transition-all flex items-center gap-2"
+          >
+            <span>[ Transmit Message ]</span>
+            <span>&rarr;</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Column: Interactive Hardware Telemetry Widget -->
+      <div class="lg:col-span-5">
+        <div class="rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0A0D14] shadow-xl overflow-hidden font-mono text-xs transition-colors duration-200">
+          <!-- Widget Titlebar -->
+          <div class="bg-gray-100 dark:bg-gray-900/90 px-4 py-2.5 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-yellow-500/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+              <span class="text-gray-500 dark:text-gray-400 text-[11px] ml-2">sys_diagnostics.sh</span>
+            </div>
+            <button
+              id="run-diag-btn"
+              type="button"
+              class="text-[10px] text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              [RERUN]
+            </button>
+          </div>
+
+          <!-- Terminal Output -->
+          <div class="p-4 space-y-2.5 text-gray-700 dark:text-gray-300" id="terminal-body">
+            <div class="text-gray-400 dark:text-gray-500">// INITIALIZING HARDWARE TELEMETRY BUS...</div>
+            <div class="flex items-start gap-2">
+              <span class="text-emerald-600 dark:text-emerald-400 font-bold">[PASS]</span>
+              <span>CLUSTER: 7-Node ESP32-S3 SPI Daisy-Chain</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="text-emerald-600 dark:text-emerald-400 font-bold">[PASS]</span>
+              <span>QUANT: BitNet 1.58b Ternary Weights (&#123;-1,0,1&#125;)</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="text-emerald-600 dark:text-emerald-400 font-bold">[PASS]</span>
+              <span>KERNEL: lzh_os (x86_64, IDT &amp; Paging Online)</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="text-emerald-600 dark:text-emerald-400 font-bold">[PASS]</span>
+              <span>GUARD: agent-guard ratchets verified (0 errors)</span>
+            </div>
+            <div class="pt-2 text-gray-500 border-t border-gray-200 dark:border-gray-800 flex items-center justify-between text-[11px]">
+              <span>STATUS: ALL SYSTEMS NOMINAL</span>
+              <span class="text-emerald-600 dark:text-emerald-400 font-bold animate-pulse">ONLINE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initDiagnostics() {
+    const btn = document.getElementById('run-diag-btn');
+    const body = document.getElementById('terminal-body');
+
+    btn?.addEventListener('click', () => {
+      if (!body) return;
+      body.innerHTML = `
+        <div class="text-blue-500 dark:text-blue-400 animate-pulse">// SCANNING HARDWARE BUS &amp; REPOSITORY RATCHETS...</div>
+      `;
+      setTimeout(() => {
+        body.innerHTML = `
+          <div class="text-gray-400 dark:text-gray-500">// HARDWARE BUS RE-SCANNED AT ${new Date().toLocaleTimeString()}</div>
+          <div class="flex items-start gap-2">
+            <span class="text-emerald-600 dark:text-emerald-400 font-bold">[PASS]</span>
+            <span>CLUSTER: 7-Node ESP32-S3 SPI Daisy-Chain (0 dropped frames)</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="text-emerald-600 dark:text-emerald-400 font-bold">[PASS]</span>
+            <span>QUANT: BitNet 1.58b Ternary Model Pipeline active</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="text-emerald-600 dark:text-emerald-400 font-bold">[PASS]</span>
+            <span>KERNEL: lzh_os bare-metal drivers ready</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="text-emerald-600 dark:text-emerald-400 font-bold">[PASS]</span>
+            <span>GUARD: 100% spec mirror coverage (0 errors)</span>
+          </div>
+          <div class="pt-2 text-gray-500 border-t border-gray-200 dark:border-gray-800 flex items-center justify-between text-[11px]">
+            <span>STATUS: ALL SYSTEMS NOMINAL</span>
+            <span class="text-emerald-600 dark:text-emerald-400 font-bold">ONLINE</span>
+          </div>
+        `;
+      }, 500);
+    });
+  }
+
+  initDiagnostics();
+  document.addEventListener('astro:after-swap', initDiagnostics);
+</script>
