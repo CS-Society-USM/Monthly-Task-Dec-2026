@@ -1,0 +1,145 @@
+---
+interface Project {
+  title: string;
+  badge: string;
+  description: string;
+  tags: string[];
+  github: string;
+  demo: string;
+  featured?: boolean;
+}
+
+const projects: Project[] = [
+  {
+    title: "ESP32-S3 LLM Cluster",
+    badge: "Hardware & Edge AI",
+    description: "7-node ESP32-S3 microcontroller cluster running distributed LLM inference with 1.58-bit (BitNet) ternary quantization connected across an SPI daisy-chain bus.",
+    tags: ["C++", "C", "ESP32-S3", "BitNet 1.58b", "SPI Bus", "TinyML"],
+    github: "https://github.com/Low-Zi-Hong/ESP32s3-LLM-Cluster",
+    demo: "https://github.com/Low-Zi-Hong/ESP32s3-LLM-Cluster#readme",
+    featured: true,
+  },
+  {
+    title: "agent-guard",
+    badge: "DevOps & AI Architecture",
+    description: "A fast, standalone Rust CLI and governance framework enforcing shrink-only size ratchets, JIT mirrored specs, and strict engineering guardrails for AI coding agents.",
+    tags: ["Rust", "CLI", "Governance", "Cargo", "Static Analysis"],
+    github: "https://github.com/Low-Zi-Hong/agent-guard",
+    demo: "https://github.com/Low-Zi-Hong/agent-guard#readme",
+    featured: true,
+  },
+  {
+    title: "lzh_os",
+    badge: "Kernel & Systems",
+    description: "A 64-bit operating system kernel written from scratch in Rust, featuring custom interrupt handling, paging, physical memory management, and VGA text mode drivers.",
+    tags: ["Rust", "x86_64", "Bare Metal", "Kernel", "OS Dev"],
+    github: "https://github.com/Low-Zi-Hong/lzh_os",
+    demo: "https://github.com/Low-Zi-Hong/lzh_os#readme",
+    featured: false,
+  },
+  {
+    title: "quancoms",
+    badge: "Simulation & Math",
+    description: "A quantum circuit simulator in Rust that models state vectors, unitary quantum gates, qubit superposition, and entanglement measurements with mathematical rigor.",
+    tags: ["Rust", "Quantum Computing", "Linear Algebra", "Simulation"],
+    github: "https://github.com/Low-Zi-Hong/quancoms",
+    demo: "https://github.com/Low-Zi-Hong/quancoms#readme",
+    featured: false,
+  },
+];
+---
+
+<section id="projects" class="py-16 md:py-24 border-t border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-dark-900/50">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="space-y-4 max-w-2xl mb-12">
+      <h2 class="text-xs font-mono font-bold tracking-widest uppercase text-blue-600 dark:text-blue-400">
+        // Featured Projects
+      </h2>
+      <h3 class="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white">
+        Proof of Work
+      </h3>
+      <p class="text-gray-600 dark:text-gray-400 text-base">
+        Selected open-source projects spanning distributed microcontroller clusters, autonomous agent guardrails, and bare-metal systems.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      {projects.map((project) => (
+        <article class="rounded-xl bg-white dark:bg-dark-800 border border-gray-200 dark:border-gray-700/80 p-6 sm:p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-4">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900/50">
+                {project.badge}
+              </span>
+              <div class="flex items-center gap-3">
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${project.title} GitHub repository`}
+                  class="text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+                >
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                  </svg>
+                </a>
+                <a
+                  href={project.demo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${project.title} Live documentation`}
+                  class="text-gray-400 hover:text-blue-500 transition-colors"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <h4 class="text-xl font-bold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+              <a href={project.github} target="_blank" rel="noopener noreferrer">
+                {project.title}
+              </a>
+            </h4>
+
+            <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+              {project.description}
+            </p>
+          </div>
+
+          <div class="pt-6 mt-6 border-t border-gray-100 dark:border-gray-700/60">
+            <div class="flex flex-wrap gap-2 mb-4">
+              {project.tags.map((tag) => (
+                <span class="text-xs font-mono px-2 py-0.5 rounded bg-gray-100 dark:bg-dark-700 text-gray-700 dark:text-gray-300">
+                  #{tag}
+                </span>
+              ))}
+            </div>
+
+            <div class="flex items-center gap-4 text-xs font-mono">
+              <a
+                href={project.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
+              >
+                <span>Code Repository</span>
+                <span>&rarr;</span>
+              </a>
+              <a
+                href={project.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
+              >
+                <span>Read Overview</span>
+                <span>&rarr;</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
