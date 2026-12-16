@@ -4,13 +4,14 @@ Mirrored spec for `src/components/About.astro`.
 
 ## Contract
 
-- **Component**: About section highlighting personal background, USM computer science degree focus, engineering philosophy, and key milestone statistics cards.
+- **Component**: About section framing personal background, USM Intelligent Computing degree focus, engineering philosophy, and framed OS module specification blocks (`MOD-01` through `MOD-04`).
 
 ### Public Interface
 
 #### Render
 - **In**: None.
-- **Out**: Section element with biographical paragraphs and 4 highlights grid cards.
+- **Out**: Framed OS Workbench window element with session titlebar, biographical specification, and 4 modular specification window blocks.
 - **Flow**:
-  1. Present introduction to first-principles systems engineering and Intelligent Computing.
-  2. Render statistics cards (USM, 7-node cluster, Rust/C++ focus, open-source work).
+  1. Render outer session window frame `SESSION://profile.mod` with window traffic controls and path breadcrumb.
+  2. Present introduction to first-principles systems engineering and Intelligent Computing.
+  3. Render framed modular blocks for Academic Background (USM), Microcontroller Cluster, Operating Systems (Rust kernel), and Architecture Governance (agent-guard).

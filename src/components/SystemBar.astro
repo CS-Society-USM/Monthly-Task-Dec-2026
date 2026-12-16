@@ -1,0 +1,180 @@
+---
+---
+
+<div class="sticky top-0 z-50 w-full border-b border-gray-200 dark:border-gray-800 bg-white/95 dark:bg-[#0E1322]/95 backdrop-blur-md text-xs font-mono select-none transition-colors duration-200">
+  <div class="max-w-7xl mx-auto px-4 h-10 flex items-center justify-between gap-4">
+    <!-- OS Identity & LED Indicator -->
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        <span class="font-bold tracking-wider text-blue-600 dark:text-blue-400">lzhOS</span>
+        <span class="text-gray-400 dark:text-gray-500 hidden sm:inline">v1.0.0</span>
+      </div>
+      <span class="text-gray-300 dark:text-gray-700 hidden sm:inline">|</span>
+      <span class="text-gray-600 dark:text-gray-400 hidden md:inline truncate">
+        USM Intelligent Computing Workbench
+      </span>
+    </div>
+
+    <!-- Live System Clock -->
+    <div class="hidden sm:flex items-center gap-2 text-gray-700 dark:text-gray-300">
+      <span class="text-gray-400 dark:text-gray-500">[TIME]</span>
+      <time id="system-clock" class="text-emerald-600 dark:text-emerald-400 font-bold">00:00:00 --</time>
+    </div>
+
+    <!-- System Controls -->
+    <div class="flex items-center gap-2">
+      <!-- Audio Toggle -->
+      <button
+        id="sfx-toggle"
+        type="button"
+        aria-label="Toggle retro sound effects"
+        class="px-2 py-1 rounded bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors flex items-center gap-1 text-[11px]"
+      >
+        <span class="text-gray-400 dark:text-gray-500">SFX:</span>
+        <span id="sfx-status" class="text-emerald-600 dark:text-emerald-400 font-bold">ON</span>
+      </button>
+
+      <!-- Ambient Music Toggle -->
+      <button
+        id="bgm-toggle"
+        type="button"
+        aria-label="Toggle ambient cyberpunk background music"
+        class="px-2 py-1 rounded bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors flex items-center gap-1 text-[11px]"
+      >
+        <span class="text-gray-400 dark:text-gray-500">BGM:</span>
+        <span id="bgm-status" class="text-gray-400 dark:text-gray-500 font-bold">OFF</span>
+      </button>
+
+      <!-- Theme Switcher -->
+      <button
+        id="theme-btn"
+        type="button"
+        aria-label="Toggle color theme"
+        class="px-2 py-1 rounded bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors flex items-center gap-1 text-[11px]"
+      >
+        <span class="text-gray-400 dark:text-gray-500">MODE:</span>
+        <span id="theme-status" class="text-blue-600 dark:text-emerald-400 font-bold">DARK</span>
+      </button>
+
+      <!-- GitHub Source Link -->
+      <a
+        href="https://github.com/Low-Zi-Hong"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="px-2 py-1 rounded bg-blue-50 dark:bg-blue-950/80 border border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900 transition-colors flex items-center gap-1 text-[11px]"
+      >
+        <span>GitHub</span>
+        <span>&rarr;</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  function updateClock() {
+    const el = document.getElementById('system-clock');
+    if (el) {
+      const now = new Date();
+      el.textContent = now.toLocaleTimeString('en-US', {
+        hour12: true,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+    }
+  }
+
+  function setupBgmControl() {
+    const bgmBtn = document.getElementById('bgm-toggle');
+    const bgmStatus = document.getElementById('bgm-status');
+    const win = window as any;
+
+    const render = () => {
+      const playing = win.isBGMPlaying ? win.isBGMPlaying() : false;
+      if (bgmStatus) {
+        bgmStatus.textContent = playing ? 'ON' : 'OFF';
+        bgmStatus.className = playing
+          ? 'text-emerald-600 dark:text-emerald-400 font-bold'
+          : 'text-gray-400 dark:text-gray-500 font-bold';
+      }
+    };
+
+    bgmBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (win.toggleBGM) win.toggleBGM();
+      render();
+      if (win.playRetroClick) win.playRetroClick('switch');
+    });
+    render();
+  }
+
+  function setupSfxControl() {
+    const sfxBtn = document.getElementById('sfx-toggle');
+    const sfxStatus = document.getElementById('sfx-status');
+    const win = window as any;
+
+    const render = () => {
+      const enabled = win.isSoundEnabled ? win.isSoundEnabled() : true;
+      if (sfxStatus) {
+        sfxStatus.textContent = enabled ? 'ON' : 'OFF';
+        sfxStatus.className = enabled
+          ? 'text-emerald-600 dark:text-emerald-400 font-bold'
+          : 'text-gray-400 dark:text-gray-500 font-bold';
+      }
+    };
+
+    sfxBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const current = win.isSoundEnabled ? win.isSoundEnabled() : true;
+      if (win.setSoundEnabled) win.setSoundEnabled(!current);
+      render();
+    });
+    render();
+  }
+
+  function setupThemeControl() {
+    const themeBtn = document.getElementById('theme-btn');
+    const themeStatus = document.getElementById('theme-status');
+    const win = window as any;
+
+    const render = () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      if (themeStatus) {
+        themeStatus.textContent = isDark ? 'DARK' : 'LIGHT';
+        themeStatus.className = isDark
+          ? 'text-emerald-600 dark:text-emerald-400 font-bold'
+          : 'text-amber-600 font-bold';
+      }
+    };
+
+    themeBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isDark = document.documentElement.classList.contains('dark');
+      if (isDark) {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+      } else {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+      }
+      if (win.playRetroClick) win.playRetroClick('switch');
+      render();
+    });
+    render();
+  }
+
+  function initSystemBar() {
+    updateClock();
+    setInterval(updateClock, 1000);
+    setupBgmControl();
+    setupSfxControl();
+    setupThemeControl();
+  }
+
+  initSystemBar();
+  document.addEventListener('astro:after-swap', initSystemBar);
+</script>

@@ -19,4 +19,6 @@ Mirrored spec for `src/layouts/Layout.astro`.
 - **Flow**:
   1. Read theme preference from `localStorage` or system preferences via inline script.
   2. Set `dark` class on `<html>` element to prevent theme flicker on load.
-  3. Render children inside `<slot />`.
+  3. Synthesize Web Audio retro mechanical click sound effects on interactive elements.
+  4. Provide ambient cyberpunk background music player (`/audio/bgm.mp3`, `toggleBGM`, `isBGMPlaying`).
+  5. Render children inside `<slot />`.

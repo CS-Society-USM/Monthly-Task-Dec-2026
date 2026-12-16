@@ -4,14 +4,14 @@ Mirrored spec for `src/components/Navbar.astro`.
 
 ## Contract
 
-- **Component**: Sticky navigation header supporting anchor navigation, external GitHub link, dark/light theme toggle button, and responsive mobile menu drawer.
+- **Component**: Sticky sub-header path-style navigation bar supporting terminal prompt path tracking (`~/overview`, `~/profile`, etc.) and collapsible mobile menu.
 
 ### Public Interface
 
 #### Render
-- **In**: None (uses internal `navLinks` list).
-- **Out**: HTML header element with desktop links and mobile drawer.
+- **In**: None (uses internal `navItems` array).
+- **Out**: Sticky navigation element with terminal prompt, path links, and mobile toggle drawer.
 - **Flow**:
-  1. Render brand logo and desktop anchor links (`#about`, `#skills`, `#projects`, `#contact`).
-  2. Render theme toggle button and mobile drawer toggle button.
-  3. Mount client-side event listeners for theme toggling and mobile menu expansion.
+  1. Render terminal prompt (`zihong@usm:`) with dynamic active path indicator.
+  2. Render path navigation anchor links with dollar-sign prefixes.
+  3. Wire `IntersectionObserver` to track viewport position and highlight the active path.

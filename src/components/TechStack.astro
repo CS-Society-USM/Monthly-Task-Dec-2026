@@ -1,57 +1,101 @@
 ---
-const categories = [
+const techDomains = [
   {
-    title: "Systems & Low-Level Languages",
+    category: "LOW-LEVEL SYSTEMS & LANGUAGES",
+    code: "DOM-01",
+    file: "systems_core.rs",
     skills: ["Rust", "C++", "C", "x86_64 Assembly", "Python"],
-    description: "Systems programming, memory management, and high-performance computation."
+    description: "Systems programming with focus on zero-cost abstractions, memory management, and bare-metal hardware execution."
   },
   {
-    title: "Intelligent Computing & Edge AI",
-    skills: ["BitNet 1.58-bit Quantization", "ESP32-S3 Cluster Architecture", "SPI Daisy-Chain Bus", "LLM Inference from Scratch", "Neural Networks"],
-    description: "Distributed execution of neural models across constrained embedded devices."
+    category: "INTELLIGENT COMPUTING & EDGE AI",
+    code: "DOM-02",
+    file: "edge_quant.ai",
+    skills: ["BitNet 1.58b Ternary Quant", "ESP32-S3 Microcontroller Cluster", "SPI Daisy-Chain Protocol", "LLM Inference from Scratch", "Neural Networks"],
+    description: "Deploying quantized neural weights to constrained microcontrollers using parallel sliced tensor execution."
   },
   {
-    title: "Web & Developer Infrastructure",
-    skills: ["Astro", "Tailwind CSS", "TypeScript", "Cargo", "Linux / POSIX", "Git & GitHub Actions", "Cloudflare Pages"],
-    description: "Fast static sites, automated CI guardrails, and developer tooling."
+    category: "INFRASTRUCTURE, CI & GOVERNANCE",
+    code: "DOM-03",
+    file: "governance_ci.sh",
+    skills: ["agent-guard", "Astro", "Tailwind CSS", "Cargo", "Linux / POSIX", "Git / GitHub Actions", "Cloudflare Pages"],
+    description: "Static analysis, shrink-only ratchet enforcement, automated testing pipelines, and static web deployments."
   }
 ];
 ---
 
-<section id="skills" class="py-16 md:py-24 border-t border-gray-200 dark:border-gray-800">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="space-y-4 max-w-2xl mb-12">
-      <h2 class="text-xs font-mono font-bold tracking-widest uppercase text-blue-600 dark:text-blue-400">
-        // Technical Arsenal
-      </h2>
-      <h3 class="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-        Languages, Systems & Tooling
-      </h3>
-      <p class="text-gray-600 dark:text-gray-400 text-base">
-        A breakdown of the technologies and domain concepts I actively work with across software, hardware, and AI.
-      </p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      {categories.map((cat) => (
-        <div class="rounded-xl p-6 bg-white dark:bg-dark-800 border border-gray-200 dark:border-gray-700/80 shadow-sm flex flex-col justify-between">
-          <div>
-            <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-2">
-              {cat.title}
-            </h4>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mb-6 leading-relaxed">
-              {cat.description}
-            </p>
-            <div class="flex flex-wrap gap-2">
-              {cat.skills.map((skill) => (
-                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-gray-100 dark:bg-dark-700 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600/60">
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </div>
+<section id="systems" class="py-12 md:py-20 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-transparent transition-colors duration-200">
+  <div class="max-w-7xl mx-auto px-4">
+    <!-- OS Workbench Session Window Frame -->
+    <div class="rounded-xl border border-gray-300 dark:border-gray-800 bg-gray-50/70 dark:bg-[#0B0F19] shadow-xl overflow-hidden transition-all duration-200">
+      <!-- Session Window Titlebar -->
+      <div class="bg-gray-100 dark:bg-[#0E1322] px-4 py-3 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between font-mono text-xs select-none">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-red-500/80 inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-yellow-500/80 inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-emerald-500/80 inline-block"></span>
+          <span class="text-gray-700 dark:text-gray-300 font-bold ml-2">SESSION://systems.inventory</span>
+          <span class="text-gray-400 dark:text-gray-600 hidden sm:inline">[DOMAINS]</span>
         </div>
-      ))}
+        <div class="flex items-center gap-2 text-[11px]">
+          <span class="text-gray-400 dark:text-gray-500 hidden md:inline">PATH:</span>
+          <span class="text-blue-600 dark:text-blue-400 font-bold">~/systems</span>
+          <span class="text-gray-300 dark:text-gray-700">|</span>
+          <span class="text-emerald-600 dark:text-emerald-400 font-bold">LOADED</span>
+        </div>
+      </div>
+
+      <!-- Session Body Content -->
+      <div class="p-6 sm:p-8 md:p-10 space-y-10">
+        <!-- Header Content -->
+        <div class="space-y-3 max-w-3xl">
+          <div class="font-mono text-xs text-blue-600 dark:text-blue-400 font-bold tracking-widest uppercase">
+            // INVENTORY: SYSTEMS (~/systems)
+          </div>
+          <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white font-mono tracking-tight">
+            Technical Stacks & Architectures
+          </h2>
+          <p class="text-gray-600 dark:text-gray-300 text-sm sm:text-base leading-relaxed">
+            The technical competencies, hardware protocols, and languages utilized across my experimental repositories and production tooling.
+          </p>
+        </div>
+
+        <!-- Framed Domain Blocks Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {techDomains.map((dom) => (
+            <div class="rounded-lg border border-gray-300 dark:border-gray-800 bg-white dark:bg-[#0E1322] shadow-sm overflow-hidden flex flex-col justify-between group hover:border-blue-400 dark:hover:border-blue-700 transition-all">
+              <!-- Mini Window Titlebar -->
+              <div class="bg-gray-100 dark:bg-[#141A2D] px-4 py-2 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between font-mono text-[11px]">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span class="text-emerald-700 dark:text-emerald-400 font-bold">[{dom.code}]</span>
+                  <span class="text-gray-600 dark:text-gray-400 ml-1">{dom.file}</span>
+                </div>
+                <span class="text-gray-500 font-mono text-[10px]">ACTIVE</span>
+              </div>
+
+              <!-- Mini Window Body -->
+              <div class="p-5 flex flex-col justify-between h-full">
+                <div>
+                  <h3 class="text-sm font-bold font-mono text-gray-900 dark:text-white mb-2 uppercase tracking-wide">
+                    {dom.category}
+                  </h3>
+                  <p class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed mb-6 font-sans">
+                    {dom.description}
+                  </p>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">
+                  {dom.skills.map((s) => (
+                    <span class="px-2.5 py-1 rounded bg-gray-50 dark:bg-[#0A0D14] border border-gray-200 dark:border-gray-700 font-mono text-xs text-gray-800 dark:text-gray-200 shadow-sm dark:shadow-none">
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   </div>
 </section>
