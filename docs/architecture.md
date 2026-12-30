@@ -113,6 +113,8 @@ src/
     clock.ts
     navigation.ts
     project-inspector.ts
+    section-windows.ts
+    dialog.ts
   styles/
     global.css
 public/
@@ -184,6 +186,8 @@ export interface TimelineEntry {
 - `Workbench.astro` inlines `workbench.svg`, reserves its aspect ratio, and places five absolutely positioned percentage-based native controls over named SVG groups.
 - Highlight coupling uses CSS `:has()` on the workbench root, not a script.
 - `project-inspector.ts` uses native `<dialog>` (`showModal`, Escape, focus trap) with scroll-lock and exact trigger restoration; closes only on outside-rectangle backdrop clicks.
+- `section-windows.ts` moves every section except Home into a native `<dialog>` at startup, so the no-JS page keeps normal sections. The URL hash is the single source of truth: links, Back and direct URLs all go through `hashchange`. Closing a window opened from the desk steps back in history; a directly linked one replaces its URL.
+- `dialog.ts` holds the scroll lock and close handling shared by section windows and project inspectors.
 - Reduced motion disables transforms/smooth scrolling/transitions.
 - With JS disabled: scene stays an illustration; inspect/theme-only controls remain hidden; anchors and external links remain usable.
 

@@ -16,7 +16,7 @@ These are historical captures of the workbench, not screenshots of every v1.5.0 
 
 ## Features
 
-- Six sections: Home, About, Projects, Toolbox, Timeline and Contact.
+- Six sections: Home, About, Projects, Toolbox, Timeline and Contact. Home stays on screen; the rest open as scrollable windows from the side tabs or the desk.
 - An interactive isometric SVG desk: laptop, notebook, toolbox, envelope and lamp act as accessible shortcuts.
 - Pixel-art boot screen with short sound-effect loading, background music loading and a VHS/VCR startup animation.
 - Persistent light/dark themes with system preference, cross-tab synchronization and a desk lamp shortcut.

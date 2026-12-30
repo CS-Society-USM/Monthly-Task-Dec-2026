@@ -876,6 +876,50 @@ figure {
 .dialog-body li {
   margin-bottom: 8px;
 }
+/* Section windows reuse the inspector frame. Only the body below the title bar scrolls. */
+.section-window {
+  width: min(920px, calc(100% - 96px));
+  /* Leave the system bar, status bar and some desk visible around the window. */
+  max-height: calc(100dvh - 128px);
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.4);
+}
+.section-window[open] {
+  display: flex;
+  flex-direction: column;
+  animation: window-open 160ms ease-out;
+}
+.section-window::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+.section-window > .dialog-titlebar {
+  flex: none;
+}
+.window-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--interactive) transparent;
+  padding: 40px;
+}
+.window-body:focus-visible {
+  outline-offset: -4px;
+}
+.window-body > .section {
+  padding: 0;
+  border-bottom: 0;
+}
+/* The title bar already shows the path. */
+.window-body > .section > .section-heading .eyebrow {
+  display: none;
+}
+@keyframes window-open {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
 @media (min-width: 768px) {
   /* A closed no-JS mobile disclosure must remain operable after resizing. */
   .navigation details:not([open]) > summary {
@@ -1165,6 +1209,14 @@ figure {
   }
   .dialog-body {
     padding: 20px;
+  }
+  .section-window {
+    width: calc(100% - 16px);
+    max-width: none;
+    max-height: calc(100dvh - 16px);
+  }
+  .window-body {
+    padding: 24px 20px;
   }
   .dialog-titlebar {
     padding: 8px 16px;

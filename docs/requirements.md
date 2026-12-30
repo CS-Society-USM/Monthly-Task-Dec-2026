@@ -41,7 +41,7 @@ These are user-required additions. They are **essential to this approved brief**
 | ID | Requirement |
 | --- | --- |
 | B1 | Distinct mynarcOS visual identity: two complete token palettes, self-hosted fonts, technical/workspace shell, no generic dashboard/resumé template |
-| B2 | Six-section single-document workspace: Home `~/home`, About `~/profile`, Projects `~/projects`, Toolbox `~/toolbox`, Timeline `~/changelog`, Contact `~/connect` |
+| B2 | Six-section single-document workspace; Home stays on screen and the other sections open as windows over it ([#19](https://github.com/JavanMyna/Monthly-Task-Dec-2026/issues/19)): Home `~/home`, About `~/profile`, Projects `~/projects`, Toolbox `~/toolbox`, Timeline `~/changelog`, Contact `~/connect` |
 | B3 | OS-style shell: sticky system bar, fixed desktop navigation rail, responsive wrapping nav / native `<details>` mobile nav, status bar with truthful state, version and live Malaysia-time clock |
 | B4 | Original interactive SVG workbench with five native HTML controls (laptop, notebook, toolbox, envelope, lamp) mapping to sections/theme, accessible by keyboard and touch |
 | B5 | Persistent light/dark theme: pre-paint bootstrap, storage key `mynarcos-theme`, OS default, manual override, cross-tab sync, shared lamp + conventional toggle |
@@ -144,7 +144,7 @@ Version labels are storytelling markers, not historical software releases. No in
 | E4 | No third project/card; no unverified or private projects; no paused Safe2Save demo |
 | E5 | No fabricated links, placeholder text, dead "coming soon" social controls, or invented issue numbers/dates/credentials |
 | E6 | No contact form, backend, database/auth integration, analytics or embeds in this site |
-| E7 | No nested viewport scroll panes; no boot sequence, flicker, forced audio; scanlines limited to the SVG scene |
+| E7 | No nested viewport scroll panes, except the section windows and project inspectors (changed by [#19](https://github.com/JavanMyna/Monthly-Task-Dec-2026/issues/19)); no boot sequence, flicker, forced audio; scanlines limited to the SVG scene |
 | E8 | No client-side framework/hydration, no Cloudflare server adapter, no `@astrojs/tailwind` |
 | E9 | No writes to reference/upstream repositories; no upstream PR creation; no force push/merge into `main`; never enable GitHub Issues |
 

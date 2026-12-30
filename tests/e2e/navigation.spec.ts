@@ -1,7 +1,7 @@
 import { openWorkspace } from './workspace';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const SCREENSHOT_DIR = path.join(process.cwd(), 'docs', 'screenshots', 'v1.1', 'after');
 
@@ -27,75 +27,127 @@ const WORKBENCH_ACTIONS = [
   { object: 'envelope', href: '#connect' },
 ] as const;
 
+async function expectHome(page: Page) {
+  await expect.poll(() => new URL(page.url()).hash).toBe('');
+  await expect(page.locator('[data-nav-link][href="#home"]')).toHaveAttribute('aria-current', 'location');
+  await expect(page.locator('[data-nav-link][aria-current]')).toHaveCount(1);
+  await expect(page.locator('[data-current-path]')).toHaveText('~/home');
+}
+
 test.describe('workspace navigation', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('six native links and hero CTAs reach their sections', async ({ page }) => {
+  test('tabs and hero buttons open their windows over an unscrolled page', async ({ page }) => {
     await openWorkspace(page);
-    const nav = page.locator('aside.navigation [data-nav-link]');
-    await expect(nav).toHaveCount(NAV_ITEMS.length);
+    await expect(page.locator('aside.navigation [data-nav-link]')).toHaveCount(NAV_ITEMS.length);
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
 
-    for (const item of NAV_ITEMS) {
+    for (const item of NAV_ITEMS.slice(1)) {
       const link = page.locator(`aside.navigation [data-nav-link][href="${item.href}"]`);
-      await expect(link).toHaveCount(1);
-      await expect(link).toBeVisible();
       await link.click();
-      await expect(page).toHaveURL(new RegExp(`${item.href}$`));
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toHaveCount(1);
+      await expect(dialog.locator('> .dialog-titlebar span')).toHaveText(item.path);
       await expect(page.locator(item.href)).toBeVisible();
+      await expect(page).toHaveURL(new RegExp(`${item.href}$`));
+      await expect(link).toHaveAttribute('aria-current', 'location');
+      await expect(page.locator('[data-nav-link][aria-current]')).toHaveCount(1);
+      await expect(page.locator('[data-current-path]')).toHaveText(item.path);
+      expect(await page.evaluate(() => scrollY)).toBe(0);
+
+      await page.getByRole('button', { name: 'Close window' }).click();
+      await expect(dialog).toHaveCount(0);
+      await expect(link).toBeFocused();
+      await expectHome(page);
     }
 
-    await openWorkspace(page);
-    await page.locator('.hero-actions').getByRole('link', { name: 'View Projects' }).click();
-    await expect(page).toHaveURL(/#projects$/);
-    await expect(page.locator('#projects')).toBeVisible();
-
-    await openWorkspace(page);
-    await page.getByRole('link', { name: 'Contact Me' }).click();
-    await expect(page).toHaveURL(/#connect$/);
-    await expect(page.locator('#connect')).toBeVisible();
+    for (const [name, id] of [['View Projects', 'projects'], ['Contact Me', 'connect']]) {
+      const button = page.locator('.hero-actions').getByRole('link', { name });
+      await button.click();
+      await expect(page.locator(`#window-${id}`)).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator(`#window-${id}`)).toBeHidden();
+      await expect(button).toBeFocused();
+    }
   });
 
-  test('direct #projects link clears the sticky bar', async ({ page }) => {
+  test('close button, Escape, outside click and Back all return to the desk', async ({ page }) => {
+    await openWorkspace(page);
+    const link = page.locator('aside.navigation [data-nav-link][href="#profile"]');
+    const dialog = page.locator('#window-profile');
+    const historyStart = await page.evaluate(() => history.length);
+    const ways = {
+      button: () => dialog.getByRole('button', { name: 'Close window' }).click(),
+      escape: () => page.keyboard.press('Escape'),
+      outside: () => page.mouse.click(5, 5),
+      back: () => page.goBack(),
+    };
+    for (const close of Object.values(ways)) {
+      await link.click();
+      await expect(dialog).toBeVisible();
+      await dialog.locator('.window-body').click({ position: { x: 6, y: 6 } });
+      await expect(dialog).toBeVisible();
+      await close();
+      await expect(dialog).toBeHidden();
+      await expect(link).toBeFocused();
+      await expectHome(page);
+    }
+    // Closing steps back, so opening windows does not pile up dead Back entries.
+    expect(await page.evaluate(() => history.length)).toBe(historyStart + 1);
+
+    await page.goForward();
+    await expect(dialog).toBeVisible();
+  });
+
+  test('a direct link opens its window after Start and closes to the desk', async ({ page }) => {
     await openWorkspace(page, '/#projects');
-    const heading = page.locator('#projects .section-heading');
-    await expect(heading).toBeVisible();
-    await expect
-      .poll(async () => heading.evaluate((el) => el.getBoundingClientRect().top))
-      .toBeGreaterThan(48);
-    expect(new URL(page.url()).hash).toBe('#projects');
+    const dialog = page.locator('#window-projects');
+    await expect(dialog).toBeVisible();
+    await expect(page.locator('[data-current-path]')).toHaveText('~/projects');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expectHome(page);
+    await expect(page.locator('#main-content')).toBeFocused();
   });
 
-  test('Back returns to the previous hash', async ({ page }) => {
-    await openWorkspace(page);
-    await page.locator('aside.navigation [data-nav-link][href="#profile"]').click();
-    await expect(page).toHaveURL(/#profile$/);
-    await page.locator('aside.navigation [data-nav-link][href="#projects"]').click();
-    await expect(page).toHaveURL(/#projects$/);
+  test('a direct link waits behind the boot screen and tape animation', async ({ page }) => {
+    await page.route('**/sfx/*', (route) =>
+      route.fulfill({ path: 'public/sfx/clickMouse3.mp3', contentType: 'audio/mpeg' }),
+    );
+    await page.goto('/#profile');
+    await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
+    await expect(page.locator('#window-profile')).toBeHidden();
+    await page.evaluate(() => document.documentElement.setAttribute('data-vcr-playing', ''));
+    await page.evaluate(() => document.querySelector<HTMLDialogElement>('[data-intro]')!.close());
+    await page.waitForTimeout(100);
+    await expect(page.locator('#window-profile')).toBeHidden();
+    await page.evaluate(() => document.documentElement.removeAttribute('data-vcr-playing'));
+    await expect(page.locator('#window-profile')).toBeVisible();
+  });
+
+  test('changing the hash swaps windows without stacking them', async ({ page }) => {
+    await openWorkspace(page, '/#profile');
+    await expect(page.locator('#window-profile')).toBeVisible();
+    await page.evaluate(() => { location.hash = '#toolbox'; });
+    await expect(page.locator('#window-toolbox')).toBeVisible();
+    await expect(page.locator('#window-profile')).toBeHidden();
+    await expect(page.locator('[data-current-path]')).toHaveText('~/toolbox');
     await page.goBack();
-    await expect(page).toHaveURL(/#profile$/);
-    await expect(page.locator('#profile')).toBeVisible();
+    await expect(page.locator('#window-profile')).toBeVisible();
+    await expect(page.locator('dialog[open]')).toHaveCount(1);
   });
 
-  test('scrolling exposes exactly one current link without pushing history', async ({ page }) => {
+  test('Back closes a project inspector together with its window', async ({ page }) => {
     await openWorkspace(page);
-    const historyLength = await page.evaluate(() => history.length);
-    await page.locator('#profile').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'auto' }));
-
-    await expect(page.locator('[data-nav-link][aria-current="location"]')).toHaveCount(1);
-    await expect(page.locator('[data-nav-link][href="#profile"]')).toHaveAttribute('aria-current', 'location');
-    await expect(page.locator('[data-current-path]')).toHaveText('~/profile');
-    expect(await page.evaluate(() => history.length)).toBe(historyLength);
-    expect(new URL(page.url()).hash).toBe('');
-  });
-
-  test('scrolling to another section moves the current marker', async ({ page }) => {
-    await openWorkspace(page);
-    for (const id of ['projects', 'toolbox'] as const) {
-      await page.locator(`#${id}`).evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'auto' }));
-      await expect(page.locator('[data-nav-link][aria-current="location"]')).toHaveCount(1);
-      await expect(page.locator(`[data-nav-link][href="#${id}"]`)).toHaveAttribute('aria-current', 'location');
-      await expect(page.locator('[data-current-path]')).toHaveText(`~/${id}`);
-    }
+    const link = page.locator('aside.navigation [data-nav-link][href="#projects"]');
+    await link.click();
+    await page.locator('[data-project-open]').first().click();
+    await expect(page.locator('dialog[open]')).toHaveCount(2);
+    await page.goBack();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect(link).toBeFocused();
+    await expectHome(page);
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
   });
 
   test('skip link moves focus to main content', async ({ page }) => {
@@ -260,7 +312,7 @@ test.describe('contact brand links', () => {
       test(`${width}px ${theme}: brand icons keep names, hrefs and sizing`, async ({ page }) => {
         await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
         await page.emulateMedia({ colorScheme: theme });
-        await openWorkspace(page);
+        await openWorkspace(page, '/#connect');
         const links = page.locator('.connect-links');
         await links.scrollIntoViewIfNeeded();
 
@@ -333,6 +385,9 @@ test.describe('mobile navigation', () => {
     await expect(page).toHaveURL(/#toolbox$/);
     await expect(page.locator('#toolbox .section-heading')).toBeVisible();
     await expect(page.locator('[data-current-path]')).toHaveText('~/toolbox');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#window-toolbox')).toBeHidden();
+    await expect(details.locator('summary')).toBeFocused();
   });
 });
 

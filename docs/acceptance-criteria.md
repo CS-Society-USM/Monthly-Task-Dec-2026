@@ -42,9 +42,12 @@ Status: **criteria exercised against the final implementation on 2026-12-05.** *
 
 ### F4 — OS layout, navigation and hero
 
-- Direct load of `/#projects` lands with the heading visible below the sticky bar (`scroll-margin-top` correct).
-- All six native links and both hero CTAs reach their sections; Back returns to the previous hash.
-- Scroll updates exactly one `aria-current='location'` and the status path without pushing history.
+- Direct load of `/#projects` opens the Projects window after Start (and after the tape animation, when it plays).
+- The five section tabs, four desk objects and both hero CTAs open the matching window; Home shows the desk.
+- Each window closes with its button, Escape, an outside click or Back, returns focus to its opener and clears the hash.
+- The open window sets exactly one `aria-current='location'` and the status path; the page behind does not scroll from 1024×768 up.
+- Opening plays one click and closing plays one book-close sound; direct links open silently.
+- Without JavaScript the sections remain a normal scrolling page.
 - At 390px, keyboard opens/closes the native `<details>` menu, selects a link, then content is visible.
 - Skip link reaches `#main-content`; no content obstruction at any required width.
 - Fixed test instant `2026-12-05T04:34:00Z` shows `12:34` Malaysia time regardless of browser timezone.
