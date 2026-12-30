@@ -1,4 +1,5 @@
 import { playEffect } from "./audio";
+import { bindDismissal, lockScroll } from "./dialog";
 
 export function initProjectInspectors(): void {
   document
@@ -6,39 +7,24 @@ export function initProjectInspectors(): void {
     .forEach((trigger) => {
       const dialog = document.getElementById(trigger.dataset.projectOpen ?? "");
       if (!(dialog instanceof HTMLDialogElement)) return;
+      const closeButton = dialog.querySelector<HTMLButtonElement>("[data-project-close]");
       trigger.hidden = false;
-      let previousOverflow = "";
-      let actualTrigger: HTMLElement | null = null;
+      let unlockScroll: (() => void) | undefined;
       trigger.addEventListener("click", () => {
-        if (dialog.open || actualTrigger || trigger.matches(":disabled, [aria-disabled='true']")) return;
+        if (dialog.open || unlockScroll || trigger.matches(":disabled, [aria-disabled='true']")) return;
         dialog.showModal();
-        actualTrigger = trigger;
-        previousOverflow = document.documentElement.style.overflow;
+        unlockScroll = lockScroll();
         playEffect("click");
-        document.documentElement.style.overflow = "hidden";
-        dialog
-          .querySelector<HTMLButtonElement>("[data-project-close]")
-          ?.focus();
+        closeButton?.focus();
       });
-      dialog
-        .querySelector("[data-project-close]")
-        ?.addEventListener("click", () => dialog.close());
-      dialog.addEventListener("click", (event) => {
-        const rect = dialog.getBoundingClientRect();
-        if (
-          event.target === dialog &&
-          (event.clientX < rect.left ||
-            event.clientX > rect.right ||
-            event.clientY < rect.top ||
-            event.clientY > rect.bottom)
-        )
-          dialog.close();
-      });
+      bindDismissal(dialog, closeButton);
       dialog.addEventListener("close", () => {
-        document.documentElement.style.overflow = previousOverflow;
-        if (!actualTrigger) return;
-        actualTrigger.focus({ preventScroll: true });
-        actualTrigger = null;
+        if (!unlockScroll) return;
+        unlockScroll();
+        unlockScroll = undefined;
+        // Browser Back closes the window underneath too, which handles focus and sound.
+        if (!trigger.getClientRects().length) return;
+        trigger.focus({ preventScroll: true });
         playEffect("dismiss");
       });
     });

@@ -63,7 +63,7 @@ test.describe('project cards', () => {
     test(`${project.id}: card shows description, stack, role, status, and direct links`, async ({
       page,
     }) => {
-      await openWorkspace(page);
+      await openWorkspace(page, '/#projects');
       const projectCard = card(page, project.id);
       await expect(projectCard).toBeVisible();
       await expect(projectCard.locator('h3')).toHaveText(project.name);
@@ -104,7 +104,7 @@ test.describe('project inspectors', () => {
       page,
     }) => {
       await page.emulateMedia({ colorScheme: 'dark' });
-      await openWorkspace(page);
+      await openWorkspace(page, '/#projects');
       const projectCard = card(page, project.id);
       const inspect = trigger(page, project.id);
       const inspector = dialog(page, project.id);
@@ -160,6 +160,7 @@ test.describe('project inspectors', () => {
       await expect(inspector).toBeVisible();
       await page.mouse.click(5, 5);
       await expect(inspector).toBeHidden();
+      await expect(page.locator('#window-projects')).toBeVisible();
       await expect(inspect).toBeFocused();
 
       await inspect.click();
@@ -190,13 +191,29 @@ test.describe('project inspectors', () => {
   }
 });
 
+test('closing an inspector returns to the same place in the Projects window', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await openWorkspace(page, '/#projects');
+  const body = page.locator('#window-projects .window-body');
+  await trigger(page, 'gamefest-tetrio').scrollIntoViewIfNeeded();
+  const before = await body.evaluate((el) => el.scrollTop);
+  expect(before).toBeGreaterThan(0);
+  await trigger(page, 'gamefest-tetrio').click();
+  await expect(dialog(page, 'gamefest-tetrio')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog(page, 'gamefest-tetrio')).toBeHidden();
+  await expect(page.locator('#window-projects')).toBeVisible();
+  expect(await body.evaluate((el) => el.scrollTop)).toBe(before);
+  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('hidden');
+});
+
 test.describe('project inspectors on mobile', () => {
   test.use({ viewport: { width: 360, height: 844 } });
 
   for (const project of PROJECTS) {
     test(`${project.id}: fits the 360px viewport and scrolls to links`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: 'light' });
-      await openWorkspace(page);
+      await openWorkspace(page, '/#projects');
       const inspect = trigger(page, project.id);
       const inspector = dialog(page, project.id);
       const close = inspector.getByRole('button', { name: 'Close project inspector' });

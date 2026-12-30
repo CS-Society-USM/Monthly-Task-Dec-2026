@@ -292,8 +292,9 @@ test('routes theme, lamp, inspector and generic actions once, and keeps automati
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(theme(page)).toHaveAttribute('aria-pressed', 'true');
 
+  await page.getByRole('link', { name: 'View Projects', exact: false }).first().click();
   const open = page.locator('[data-project-open]').first();
-  const close = page.locator('dialog[open] [data-project-close]');
+  const close = page.locator('.section-window .inspector[open] [data-project-close]');
   for (const method of ['button', 'Escape', 'backdrop']) {
     await open.click();
     await expect(close).toBeFocused();
@@ -302,11 +303,80 @@ test('routes theme, lamp, inspector and generic actions once, and keeps automati
     else await page.mouse.click(3, 3);
     await expect(close).toBeHidden();
     await expect(open).toBeFocused();
-    await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe('');
+    await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe('hidden');
   }
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#window-projects')).toBeHidden();
   await page.locator('#hero-heading').click();
   await page.locator('.brand').click();
-  expect(await playLog(page)).toEqual([vcr, ost, lightsOff, lightsOn, click, dismiss, click, dismiss, click, dismiss, click]);
+  expect(await playLog(page)).toEqual([
+    vcr, ost, lightsOff, lightsOn,
+    click, // Projects window opens
+    click, dismiss, click, dismiss, click, dismiss, // inspector, closed three ways
+    dismiss, // Projects window closes
+    click,
+  ]);
+});
+
+test('section windows play one sound to open and one to close', async ({ page }) => {
+  await probeAudio(page);
+  await page.route('**/sfx/*', shortAudio);
+  await page.goto('/');
+  await enter(page);
+  await expect.poll(() => playLog(page)).toEqual([vcr]);
+  await page.evaluate((name) => window.audioProbe.end(name), vcr);
+  await expect.poll(() => playLog(page)).toEqual([vcr, ost]);
+  const clearLog = () => page.evaluate(() => { window.audioProbe.starts = []; });
+  await clearLog();
+
+  const tab = page.locator('nav [href="#changelog"]');
+  const desk = page.locator('[data-workbench-object="notebook"]');
+  const hero = page.locator('.hero-actions [href="#connect"]');
+  const steps: [() => Promise<unknown>, () => Promise<unknown>][] = [
+    [() => tab.click(), () => page.getByRole('button', { name: 'Close window' }).click()],
+    [() => tab.press('Enter'), () => page.keyboard.press('Escape')],
+    [() => desk.click(), () => page.mouse.click(3, 3)],
+    [() => hero.click(), () => page.goBack()],
+  ];
+  for (const [open, close] of steps) {
+    await open();
+    await expect(page.locator('dialog[open]')).toHaveCount(1);
+    expect(await playLog(page)).toEqual([click]);
+    await close();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect.poll(() => playLog(page)).toEqual([click, dismiss]);
+    await expect.poll(() => new URL(page.url()).hash).toBe('');
+    await clearLog();
+  }
+
+  // Back with an inspector open is one action, so it makes one sound.
+  await page.locator('nav [href="#projects"]').click();
+  await page.locator('[data-project-open]').first().click();
+  await clearLog();
+  await page.goBack();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect.poll(() => playLog(page)).toEqual([dismiss]);
+  expect(await page.evaluate(() => window.audioProbe.stopped)).not.toContain(ost);
+
+  await sound(page).click();
+  await clearLog();
+  await tab.click();
+  await expect(page.locator('#window-changelog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#window-changelog')).toBeHidden();
+  expect(await playLog(page)).toEqual([]);
+});
+
+test('a direct link opens its window silently', async ({ page }) => {
+  await probeAudio(page);
+  await page.route('**/sfx/*', shortAudio);
+  await page.goto('/#profile');
+  await enter(page);
+  await expect.poll(() => playLog(page)).toEqual([vcr]);
+  await expect(page.locator('#window-profile')).toBeHidden();
+  await page.evaluate((name) => window.audioProbe.end(name), vcr);
+  await expect(page.locator('#window-profile')).toBeVisible();
+  await expect.poll(() => playLog(page)).toEqual([vcr, ost]);
 });
 
 test('mute pauses intro playback, restores SFX without requests, and persists on reload', async ({ page }) => {

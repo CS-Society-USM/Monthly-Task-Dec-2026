@@ -63,7 +63,7 @@ Illustration face shades derive from the same material palette (warm wood, paper
 
 ## 5. Layout shell
 
-Single document scroll; no nested viewport scroll panes.
+The home screen fills the viewport. The other sections open as windows, and only the window body scrolls. Below 1024px the home content may scroll. Without JavaScript the page is a single scrolling document.
 
 | Range | Behavior |
 | --- | --- |
@@ -86,8 +86,8 @@ Single document scroll; no nested viewport scroll panes.
 | Timeline | `~/changelog` | `#changelog` |
 | Contact | `~/connect` | `#connect` |
 
-- Native anchors own history/direct links; no JS routing.
-- `src/scripts/navigation.ts` closes mobile `<details>` after activation/Escape and uses IntersectionObserver to set exactly one `aria-current='location'` plus status-path updates, without rewriting history during ordinary scrolling.
+- Native anchors own direct links; `src/scripts/section-windows.ts` opens the window that matches the URL hash.
+- `src/scripts/navigation.ts` closes mobile `<details>` after activation/Escape and sets exactly one `aria-current='location'` plus the status path for the open window.
 - Skip link to `#main-content`; one semantic `<main>`; coherent headings; visible focus; 44×44px targets.
 
 ## 7. Status bar

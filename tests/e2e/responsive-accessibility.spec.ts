@@ -14,7 +14,7 @@ const VIEWPORTS = [
   { width: 1920, height: 900 },
 ] as const;
 
-const SECTION_IDS = ['home', 'profile', 'projects', 'toolbox', 'changelog', 'connect'] as const;
+const WINDOW_IDS = ['profile', 'projects', 'toolbox', 'changelog', 'connect'] as const;
 const THEMES = ['light', 'dark'] as const;
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 const ARTIFACT_DIR = path.join(process.cwd(), 'artifacts', 'screenshots');
@@ -128,6 +128,30 @@ async function expectWorkbenchGeometry(page: Page, width: number, height: number
   }
 }
 
+async function expectWindowFits(page: Page, id: string, width: number, height: number): Promise<void> {
+  const dialog = page.locator(`#window-${id}`);
+  const body = dialog.locator('.window-body');
+  const close = dialog.getByRole('button', { name: 'Close window' });
+  await expect(dialog).toBeVisible();
+  await expect.poll(() => dialog.evaluate((el) => el.getAnimations().length)).toBe(0);
+  const box = (await dialog.boundingBox())!;
+  expect(box.x, `${id} left`).toBeGreaterThanOrEqual(0);
+  expect(box.y, `${id} top`).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width, `${id} right`).toBeLessThanOrEqual(width);
+  expect(box.y + box.height, `${id} bottom`).toBeLessThanOrEqual(height);
+  expect(await body.evaluate((el) => el.scrollTop), `${id} opens at the top`).toBe(0);
+  expect(await body.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), `${id} sideways overflow`).toBe(true);
+
+  const closeBefore = (await close.boundingBox())!;
+  await body.evaluate((el) => el.scrollTo({ top: el.scrollHeight, behavior: 'instant' }));
+  const end = await body.evaluate((el) => {
+    const last = el.querySelector('.section')!.getBoundingClientRect();
+    return last.bottom <= el.getBoundingClientRect().bottom + 1;
+  });
+  expect(end, `${id} can be read to the end`).toBe(true);
+  expect((await close.boundingBox())!, `${id} close button stays put`).toEqual(closeBefore);
+}
+
 async function expectNoAxeViolations(page: Page, label: string): Promise<void> {
   const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
   expect(
@@ -162,8 +186,13 @@ for (const theme of THEMES) {
         'real name wrapping',
       ).toBe(true);
 
-      for (const id of SECTION_IDS) {
-        await expect(page.locator(`#${id}`)).toBeVisible();
+      await expect(page.locator('#home')).toBeVisible();
+      for (const id of WINDOW_IDS) await expect(page.locator(`#${id}`)).toBeHidden();
+      if (viewport.width >= 1024) {
+        expect(
+          await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight),
+          'home fits one screen',
+        ).toBe(true);
       }
       await expect(page.locator('#hero-heading')).toBeVisible();
       const primaryCta = page.locator('.hero-actions a[href="#projects"]');
@@ -246,6 +275,14 @@ for (const theme of THEMES) {
         expect(layout.status!.position).toBe('static');
       }
 
+      for (const id of WINDOW_IDS) {
+        await page.evaluate((hash) => { location.hash = hash; }, id);
+        await expectWindowFits(page, id, viewport.width, viewport.height);
+        await page.keyboard.press('Escape');
+        await expect(page.locator(`#window-${id}`)).toBeHidden();
+      }
+
+      await page.evaluate(() => { location.hash = 'projects'; });
       const inspect = page.locator('[data-project-open="project-myta-catalogue"]');
       await expect(inspect).toBeVisible();
       await inspect.click();
@@ -260,6 +297,8 @@ for (const theme of THEMES) {
       await expect(inspector.getByRole('button', { name: 'Close project inspector' })).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(inspector).toBeHidden();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#window-projects')).toBeHidden();
       await page.evaluate(() => {
         (document.activeElement as HTMLElement | null)?.blur();
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -311,10 +350,22 @@ test.describe('axe WCAG 2 A/AA, 2.1 AA, 2.2 AA', () => {
       await expectNoAxeViolations(page, `mobile navigation open ${theme}`);
     });
 
+    test(`section windows open, ${theme} theme`, async ({ page }) => {
+      await page.setViewportSize({ width: 1366, height: 768 });
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      await openWorkspace(page);
+      for (const id of WINDOW_IDS) {
+        await page.evaluate((hash) => { location.hash = hash; }, id);
+        await expectWindowFits(page, id, 1366, 768);
+        expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+        await expectNoAxeViolations(page, `${id} window ${theme}`);
+      }
+    });
+
     test(`project inspector open, ${theme} theme`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.emulateMedia({ colorScheme: theme });
-      await openWorkspace(page);
+      await openWorkspace(page, '/#projects');
       await page.locator('[data-project-open="project-gamefest-tetrio"]').click();
       await expect(page.locator('#project-gamefest-tetrio')).toBeVisible();
       await expectNoAxeViolations(page, `project inspector open ${theme}`);
@@ -412,15 +463,24 @@ test.describe('public surface regression', () => {
       await page.locator('.workbench [data-workbench-object="toolbox"]').click();
       await expect(page).toHaveURL(/#toolbox$/);
       await expect(page.locator('#toolbox')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#window-toolbox')).toBeHidden();
       await page.locator('.workbench [data-workbench-object="envelope"]').click();
       await expect(page).toHaveURL(/#connect$/);
       await expect(page.locator('#connect')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#window-connect')).toBeHidden();
 
+      await page.locator('.workbench [data-workbench-object="laptop"]').click();
       await page.locator('[data-project-open="project-myta-catalogue"]').click();
       const inspector = page.locator('#project-myta-catalogue');
       await expect(inspector).toBeVisible();
       await inspector.getByRole('button', { name: 'Close project inspector' }).click();
       await expect(inspector).toBeHidden();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#window-projects')).toBeHidden();
+      await page.locator('.workbench [data-workbench-object="notebook"]').click();
+      await expect(page.locator('#profile')).toBeVisible();
 
       expect(await page.title()).toBe(PAGE_TITLE);
       await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', PAGE_TITLE);

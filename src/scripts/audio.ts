@@ -300,7 +300,7 @@ export function initSoundControls(): void {
     if (!(event.target instanceof Element)) return;
     const control = event.target.closest("button, a[href], summary");
     if (!control || control.matches(
-      "[data-intro-start], [data-sound-toggle], [data-theme-toggle], [data-project-open], [data-project-close], [data-coffee-close], :disabled, [aria-disabled='true']",
+      "[data-intro-start], [data-sound-toggle], [data-theme-toggle], [data-project-open], [data-project-close], [data-window-close], [data-coffee-close], :disabled, [aria-disabled='true']",
     )) return;
     // A summary's default action changes the open state after this click.
     const closesMobileMenu = control.matches("[data-mobile-menu][open] > summary")
