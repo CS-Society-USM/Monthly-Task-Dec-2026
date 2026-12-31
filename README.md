@@ -1,5 +1,7 @@
 # Ethan Lim Jerico: portfolio
 
+**Live site:** https://ethan-lim-portfolio.pages.dev
+
 My personal developer portfolio, built for the CS Society USM Technical Department monthly task.
 
 ## Features
@@ -16,7 +18,7 @@ Astro, CSS and a little TypeScript. Hosted on Cloudflare Pages.
 
 ## Run it locally
 
-Needs Node.js 22.12 or newer.
+Needs Node.js 22.23.4 or newer.
 
 ```sh
 npm install
