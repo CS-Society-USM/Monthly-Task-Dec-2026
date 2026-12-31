@@ -1,0 +1,41 @@
+---
+// The HTML shell shared by every page.
+import '@fontsource-variable/onest';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import { profile } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title = profile.name, description = profile.intro } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Runs before the page is drawn, so there is no flash of the wrong theme -->
+    <script is:inline>
+      let saved = null;
+      try {
+        saved = localStorage.getItem('theme');
+      } catch {}
+      const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = saved ?? (prefersDark ? 'dark' : 'light');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <footer class="band">© {new Date().getFullYear()} {profile.name}. Built with Astro.</footer>
+  </body>
+</html>

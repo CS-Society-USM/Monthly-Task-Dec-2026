@@ -1,0 +1,142 @@
+/* Colours for light mode */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #0d2b33;
+  --muted: #4b646b;
+  --line: #cfdcde;
+  --accent: #d9402a;
+  --deep: #0b4f57;
+  --gutter: max(5vw, 16px, calc((100vw - 1240px) / 2));
+
+  /* The bridge drawing */
+  --sky-top: #ffd05c;
+  --sky-low: #ffb285;
+  --sun: #fff3cf;
+  --hill-far: #e99a7c;
+  --hill-near: #2f8077;
+  --sea: #0f6e76;
+  --bridge: #0d2b33;
+  --bridge-light: #ffe9b8;
+  --lamp: transparent;
+  --window: #0d2b33;
+}
+
+/* Dark mode replaces the same variables, so no other file has to change */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #071a20;
+  --ink: #eaf5f4;
+  --muted: #a3bcbf;
+  --line: #234048;
+  --deep: #0a3a42;
+
+  --sky-top: #0a2a35;
+  --sky-low: #17606a;
+  --sun: #f6efd2;
+  --hill-far: #12505a;
+  --hill-near: #0b3942;
+  --sea: #06222b;
+  --bridge: #03141a;
+  --bridge-light: #5f8f94;
+  --lamp: #ffd05c;
+  --window: #ffb400;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 60px;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 1rem/1.6 'Onest Variable', system-ui, sans-serif;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h2 {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+}
+h3 {
+  font-size: 1.35rem;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Reused by several sections */
+.band {
+  padding: clamp(44px, 6vw, 88px) var(--gutter);
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+  text-decoration: none;
+}
+.button.outline,
+.button:hover {
+  background: transparent;
+  color: var(--ink);
+}
+.button.outline:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tags li {
+  padding: 4px 12px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: 8px;
+  top: 8px;
+  z-index: 20;
+  padding: 10px;
+  background: var(--bg);
+  color: var(--ink);
+}
+footer.band {
+  padding-block: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

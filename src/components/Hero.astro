@@ -1,0 +1,39 @@
+---
+import Bridge from './Bridge.astro';
+import { profile } from '../data/site';
+---
+
+<section class="hero">
+  <div class="words">
+    <h1>Hi, I’m {profile.name}</h1>
+    <p>{profile.intro}</p>
+    <div class="actions">
+      <a class="button" href="#projects">View projects</a>
+      <a class="button outline" href="#contact">Contact me</a>
+    </div>
+  </div>
+  <Bridge />
+</section>
+
+<style>
+  .hero {
+    background: linear-gradient(var(--sky-top), var(--sky-low));
+  }
+  .words {
+    padding: clamp(28px, 5vw, 64px) var(--gutter) 20px;
+  }
+  h1 {
+    max-width: 16ch;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+  }
+  p {
+    max-width: 48ch;
+    margin: 18px 0 26px;
+    font-size: 1.15rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>
