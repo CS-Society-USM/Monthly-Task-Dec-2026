@@ -1,6 +1,7 @@
 # Ethan Lim Jerico: portfolio
 
-**Live site:** https://ethan-lim-portfolio.pages.dev
+**Live site:** https://ethan-lim-portfolio.pages.dev  
+**Backup:** https://sleepy606.github.io/Monthly-Task-Dec-2026/
 
 My personal developer portfolio, built for the CS Society USM Technical Department monthly task.
 
