@@ -1,0 +1,9 @@
+import {brands,type BrandKey} from '../brands';
+import type {Project} from '../projects';
+import {asset} from '../assets';
+
+export function Arrow({diagonal=false}:{diagonal?:boolean}) {return <svg aria-hidden="true" className="arrow" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={diagonal?'M4 12 12 4M5 4h7v7':'M3 8h10m-4-4 4 4-4 4'}/></svg>}
+export function ThemeIcon({dark}:{dark:boolean}) {return dark?<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.65"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg>:<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.65"><path d="M20.5 14.5A8.9 8.9 0 0 1 9.5 3.5 9 9 0 1 0 20.5 14.5Z"/></svg>}
+export function Brand({name}:{name:BrandKey}){const icon=brands[name];return <svg aria-hidden="true" viewBox="0 0 24 24" className={'brand-icon brand-'+name} fill={'#'+icon.hex}><path d={icon.path}/></svg>}
+export function ContactIcon({name}:{name:string}){if(name==='Github'||name==='Instagram')return <Brand name={name}/>;return name==='linkedin'?<span className="linkedin-mark" aria-hidden="true">in</span>:<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>}
+export function BrowserFrame({p}:{p:Project}){return <span className="browser-frame"><span className="browser-chrome" aria-hidden="true"><span className="browser-dots"><i/><i/><i/></span><span>{p.name}</span><span className="browser-corner">↗</span></span><img src={asset(p.image)} alt={p.name+' application screenshot'}/></span>}
