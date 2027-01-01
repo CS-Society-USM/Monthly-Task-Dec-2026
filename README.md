@@ -1,47 +1,47 @@
-# 🚀 Personal Developer Portfolio
+# Yu Heng — Scattered Memories
 
-### 🎯 Objective
-Build and deploy your own personal developer portfolio! It is time to build a site that represents **you** - something you can put on your resume and LinkedIn for future internship applications.
+Personal developer portfolio by Tee Yu Heng, showcasing projects, education, involvement and contact information. Built with Next.js App Router, React, TypeScript and Tailwind CSS. Static site; no database or credentials required.
 
-Unlike last month, **the tech stack is open**. You have creative and technical freedom to build this however you see fit.
+## Local development
 
----
+Use Node.js 22 or newer (Node 24 LTS recommended).
 
-### 🛠️ Tech Stack & Infrastructure Rules
-* **Framework:** Anything goes! Stick with **Astro** (recommended for speed and content collections), try **React / Next.js / Vue**, or go pure **HTML/CSS/JS**. 
-* **Styling:** Vanilla CSS, Tailwind CSS, Bootstrap, or any UI library you prefer.
-* **Hosting:** **Cloudflare Pages/Workers** is strongly recommended so you stay sharp on our society's deployment pipeline, though Vercel, Netlify, or GitHub Pages are also accepted.
-* **Domain:** Any free subdomain (`.pages.dev`, `.vercel.app`, `.github.io`) or a custom domain if you own one (pro tip: check out the *GitHub Student Developer Pack* using your USM student email for free domain credits!).
+```sh
+npm ci
+npm run dev
+```
 
----
+Open http://localhost:3000.
 
-### 📋 Core Requirements
-Your portfolio does not need to be massive, but it **must** include these four sections:
+## Validate and preview production
 
-1. **Hero / Introduction:** Who you are, what you study/do, and a clear call-to-action (e.g., "View Projects" or "Contact Me").
-2. **About & Tech Stack:** A brief bio alongside the programming languages, frameworks, and tools you know (feel free to include Astro & Cloudflare now!).
-3. **Projects Showcase:** Feature at least **2 projects**. Include your Month 1 Event Teaser site, hackathon builds, coursework assignments, or personal experiments. Each project should have:
-   * A short description of what it does.
-   * Tech stack tags.
-   * Links to the **GitHub Repo** and **Live Demo**.
-4. **Contact / Socials:** Links to your GitHub, LinkedIn, and email so recruiters or teammates can reach you.
+```sh
+npm run typecheck
+npm test
+npm run build
+npm start
+```
 
----
+The static build is in `out/`. The local preview server listens at http://127.0.0.1:3000 (use `npm start -- --port 8080` to change the port).
 
-### 🌟 Bonus Challenges (Optional)
-Try adding one or more of these:
-* **Dark / Light Mode Toggle:** Persist the user's theme preference using `localStorage`.
-* **Working Contact Form:** Wire up a real form using Firebase Firestore, Formspree, or Web3Forms so visitors can message you directly without opening their email client.
-* **Responsive Polish:** Test your site on mobile viewports—make sure no text overflows and your navbar collapses cleanly into a mobile menu.
-* **Custom Domain Setup:** Hook up a custom domain via Cloudflare DNS and ensure HTTPS is active.
+## Deploy to Vercel
 
----
+Push the extracted source (including the lockfile) to your own GitHub repository; do not commit node_modules, .next or out. Import the repository in Vercel. Configuration is included: build command `npm run build`, output directory `out` (static hosting). Use the project's root directory and Node 24 if selectable.
 
-### 📦 Submission Checklist
-Before dropping your link in the submission channel, verify the following:
-- [ ] Code is hosted in a public GitHub repository with a clean `README.md`.
-- [ ] All placeholder text ("Lorem ipsum") and broken links are removed.
-- [ ] Images are compressed/optimized so the site loads fast.
-- [ ] Live deployment URL is accessible and loads over `https://`.
+Set `NEXT_PUBLIC_SITE_URL` to your final HTTPS site URL for canonical links and social sharing; Vercel's production URL variable is used automatically when available. Rebuild after changing it. Without a public URL, metadata uses a local preview base intentionally. No secrets or database configuration needed. Cloudflare Pages can also use the same build command/output directory.
 
-Remember to make a pull request to submit your monthly task!
+## Update content
+
+- `app/content.ts`: memories, skill labels, education, activities, contacts, project gallery order.
+- `app/projects.ts`: project descriptions, links, technology tags and project details.
+- `app/page.tsx`: homepage sections and interaction state.
+- `app/components/Visuals.tsx`: shared visuals.
+- `app/globals.css`: theme, responsive layout and animations.
+- `public/projects/`: original optimized WebP assets.
+- `public/favicon.svg`, `public/og-image.jpg`: site icon and sharing image.
+
+The approved V2.7 design is retained; this is the source-only 1.0 release, not the prototype HTML. Earlier standalone previews remain separate. Keep images and personal information appropriate for public sharing. The Aftercare project is presented as a prototype and its student record is redacted. External project links may require authentication or change availability independently of this site.
+
+## Licenses and attribution
+
+DM Sans is distributed under the SIL Open Font License; see `public/fonts/LICENSE.txt`. Brand icon license is in `public/brands-LICENSE.md`; third-party marks, photographs and project screenshots retain their respective rights. No open-source grant is implied for personal images.
