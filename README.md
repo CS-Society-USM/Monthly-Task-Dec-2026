@@ -1,4 +1,4 @@
-# Yu Heng — Scattered Memories
+# Yu Heng
 
 Personal developer portfolio by Tee Yu Heng, showcasing projects, education, involvement and contact information. Built with Next.js App Router, React, TypeScript and Tailwind CSS. Static site; no database or credentials required.
 
