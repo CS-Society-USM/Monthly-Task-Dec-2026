@@ -2,6 +2,10 @@
 
 Personal developer portfolio by Tee Yu Heng, showcasing projects, education, involvement and contact information. Built with Next.js App Router, React, TypeScript and Tailwind CSS. Static site; no database or credentials required.
 
+## Live Demo
+
+https://yu-heng-portfolio.vercel.app/
+
 ## Local development
 
 Use Node.js 22 or newer (Node 24 LTS recommended).
