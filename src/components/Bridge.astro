@@ -1,0 +1,72 @@
+---
+// Drawing of the Penang Bridge. The colours come from CSS variables,
+// so switching to dark mode turns it into a night scene.
+const deck = 250;
+const towers = [520, 920];
+const steps = [1, 2, 3, 4, 5, 6, 7, 8];
+
+// Each tower holds 8 cables on its left side and 8 on its right.
+const cables = towers.flatMap((x) =>
+  steps.flatMap((n) => [-1, 1].map((side) => ({ x, y: 150 - n * 9, endX: x + side * n * 24 }))),
+);
+const piers = Array.from({ length: 25 }, (_, i) => i * 60).filter((x) => x < 330 || x > 1110);
+const lamps = Array.from({ length: 37 }, (_, i) => i * 40);
+---
+
+<svg viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <circle class="sun" cx="720" cy="205" r="92"></circle>
+  <path class="far" d="M0 250C120 170 210 190 320 215S520 235 640 262H0ZM1440 262H860c110-18 170-62 270-58s190-54 310-34Z"></path>
+  <path class="near" d="M0 285C90 215 170 232 260 256s150 22 230 34H0ZM1440 290H1010c90-10 130-40 220-38s120-32 210-26Z"></path>
+  <rect class="sea" y="280" width="1440" height="140"></rect>
+  <g class="glint">
+    <rect x="640" y="296" width="160" height="6" rx="3"></rect>
+    <rect x="668" y="316" width="122" height="6" rx="3"></rect>
+    <rect x="650" y="338" width="104" height="6" rx="3"></rect>
+    <rect x="692" y="360" width="72" height="6" rx="3"></rect>
+  </g>
+  <g class="cables">
+    {cables.map((c) => <line x1={c.x} y1={c.y} x2={c.endX} y2={deck} />)}
+  </g>
+  <g class="bridge">
+    {piers.map((x) => <rect x={x} y={deck} width="10" height="52" />)}
+    {
+      towers.map((x) => (
+        <>
+          <path d={`M${x - 13} 318 L${x - 6} 62 H${x + 6} L${x + 13} 318Z`} />
+          <rect x={x - 26} y="304" width="52" height="16" rx="3" />
+        </>
+      ))
+    }
+    <rect y={deck} width="1440" height="11"></rect>
+  </g>
+  <rect class="edge" y={deck} width="1440" height="3"></rect>
+  <g class="lamps">
+    {lamps.map((x) => <circle cx={x} cy={deck - 6} r="3" />)}
+    {towers.map((x) => <circle cx={x} cy="58" r="5" />)}
+  </g>
+  <g class="ferry">
+    <path class="hull" d="M842 352h150l-16 28H862Z"></path>
+    <path class="cabin" d="M866 334h98v18h-98ZM884 318h58v16h-58Z"></path>
+    <path class="windows" d="M876 339h78v6h-78Z"></path>
+  </g>
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: clamp(270px, 44vh, 460px);
+  }
+  .sun { fill: var(--sun); }
+  .far { fill: var(--hill-far); }
+  .near { fill: var(--hill-near); }
+  .sea { fill: var(--sea); }
+  .glint { fill: var(--sun); opacity: 0.75; }
+  .cables { stroke: var(--bridge); stroke-width: 1.6; }
+  .bridge { fill: var(--bridge); }
+  .edge { fill: var(--bridge-light); }
+  .lamps { fill: var(--lamp); }
+  .hull { fill: var(--accent); }
+  .cabin { fill: #fff; }
+  .windows { fill: var(--window); }
+</style>
